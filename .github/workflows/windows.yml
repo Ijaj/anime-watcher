@@ -22,7 +22,7 @@ jobs:
         run: |
           dir=build/windows/x64/runner/Release
           ls -la "$dir"
-          find build/windows -iname "*sqlite*"
+          find build -iname "*sqlite*"
           missing=0
           for f in anime_watcher.exe libmpv-2.dll sqlite3.dll; do
             if [ ! -f "$dir/$f" ]; then
