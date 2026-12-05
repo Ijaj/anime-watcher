@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../config.dart';
 import '../data/library_repository.dart';
@@ -21,6 +22,8 @@ class SettingsPage extends StatefulWidget {
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
+
+const _malApiConfigUrl = 'https://myanimelist.net/apiconfig';
 
 class _SettingsPageState extends State<SettingsPage> {
   final _clientIdController = TextEditingController();
@@ -54,7 +57,12 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) return;
     setState(() => _savedClientId = saved);
     _clientIdController.text = saved ?? '';
-    _toast(saved == null ? 'Using the built-in MyAnimeList client ID' : 'MyAnimeList client ID saved');
+    _toast(saved == null ? 'MyAnimeList client ID cleared' : 'MyAnimeList client ID saved');
+  }
+
+  Future<void> _copyUrl() async {
+    await Clipboard.setData(const ClipboardData(text: _malApiConfigUrl));
+    _toast('Link copied');
   }
 
   Future<void> _clearHistory() async {
@@ -102,9 +110,18 @@ class _SettingsPageState extends State<SettingsPage> {
             padding: const EdgeInsets.all(24),
             children: [
               section('MyAnimeList'),
-              const Text(
-                'Metadata lookups use a MyAnimeList API client ID. Leave this empty to use the built-in one, '
-                'or create your own at myanimelist.net/apiconfig.',
+              const Text('Metadata lookups (covers, synopsis, ratings) use your own MyAnimeList API client ID.'),
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const Expanded(
+                    child: SelectableText(
+                      'Create a client ID at $_malApiConfigUrl (App Type: other), then paste it here.',
+                    ),
+                  ),
+                  IconButton(tooltip: 'Copy link', icon: const Icon(Icons.copy), onPressed: _copyUrl),
+                ],
               ),
               const SizedBox(height: 12),
               TextField(
@@ -114,8 +131,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
                   labelText: 'Client ID',
-                  hintText: 'Built-in client ID',
-                  helperText: _savedClientId == null ? 'Using the built-in client ID' : 'Using your client ID',
+                  hintText: 'Paste your client ID',
+                  helperText: _savedClientId == null
+                      ? 'No client ID set — metadata lookup is off'
+                      : 'Using your client ID',
                 ),
               ),
               const SizedBox(height: 8),
@@ -124,7 +143,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   TextButton(
                     onPressed: _savedClientId == null ? null : () => _saveClientId(null),
-                    child: const Text('Use Built-in'),
+                    child: const Text('Clear'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
