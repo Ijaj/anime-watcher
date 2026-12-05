@@ -11,14 +11,12 @@ and plays them with resume support.
 
 ### Status
 
-Linux and Windows desktop are the supported targets (no mobile/web build).
-The core flows — library scanning, adding shows, browsing, playback and
-progress tracking, search/sort, bulk import, cover caching, startup rescan
-— are implemented and covered by `flutter test`, and the Linux build has
-been built and smoke-tested end to end (launches, initializes GTK/Impeller
-and the mpv-backed player plugin cleanly). See [ROADMAP.md](ROADMAP.md) for
-the phase-by-phase breakdown of what's done and what's still open (movies
-and TV series support, a few settings, packaging polish).
+Version 0.1.0 is the first public release. Linux and Windows desktop are
+the supported targets (no mobile or web build). See the
+[releases page](https://github.com/Ijaj/anime-watcher/releases) for
+downloads, [CHANGELOG.md](CHANGELOG.md) for what changed, and
+[ROADMAP.md](ROADMAP.md) for what is still open (movies and TV series,
+a few settings, packaging polish).
 
 ### Features
 - Add a show folder → title/season parsed from the folder name → matched on
@@ -32,7 +30,7 @@ and TV series support, a few settings, packaging polish).
 - Home view with a "Continue watching" shelf across all shows.
 - Search and sort the library (title, recently watched, recently added).
 - Bulk import: point at a folder of show folders, review the MAL matches,
-  add them all.
+  add them all (or add them without metadata).
 - New episodes are picked up automatically at startup (unplugged drives are
   skipped).
 - Covers are cached locally for offline use.
@@ -40,13 +38,72 @@ and TV series support, a few settings, packaging polish).
 - Player shortcuts: space, J / I, arrows, F, plus N / P for next/previous
   episode and Esc to go back.
 
+## MyAnimeList client ID
+
+Cover, genre, synopsis and score lookups use the MyAnimeList API, which
+needs a client ID. Release builds do not include one. Without it the app
+still works: you can add shows and play them, but without covers or
+details.
+
+To get one:
+
+1. Create a client ID at https://myanimelist.net/apiconfig (App Type: other),
+   then paste it here.
+2. Open **Settings** in Anime Watcher, paste the ID and save.
+
+The ID is stored locally in the app's database (`anime_watcher.db`) and is
+only sent to MyAnimeList. Settings shows whether an ID is saved, and
+changes take effect immediately. If MyAnimeList rejects the ID, the app
+says so and asks you to check it in Settings.
+
+## Installing a release
+
+Downloads are on the
+[releases page](https://github.com/Ijaj/anime-watcher/releases). Each
+release has these files (`<version>` is for example `0.1.0`):
+
+| File | Platform |
+|---|---|
+| `anime-watcher-<version>-linux-x64.tar.gz` | Linux (x64) |
+| `anime-watcher-<version>-windows-x64-setup.exe` | Windows installer |
+| `anime-watcher-<version>-windows-x64-portable.zip` | Windows, no install |
+| `SHA256SUMS.txt` | Checksums for the files above |
+
+### Linux
+
+```sh
+tar -xzf anime-watcher-<version>-linux-x64.tar.gz
+cd anime-watcher-<version>
+./install.sh            # installs to ~/.local and adds an app-menu entry
+./install.sh --system   # installs to /opt instead (needs sudo)
+./uninstall.sh          # removes it again
+```
+
+`install.sh` also installs mpv, sqlite3 and gtk3 with your package manager
+(pacman, apt, dnf or zypper) if they are missing. Pass `--no-deps` to skip
+that step.
+
+### Windows
+
+- **Installer:** run `anime-watcher-<version>-windows-x64-setup.exe`. It
+  installs for the current user only (no administrator rights) to
+  `%LOCALAPPDATA%\Programs\Anime Watcher`, with a Start menu shortcut and an
+  optional desktop shortcut. Remove it from Apps & features.
+- **Portable:** extract the zip anywhere and run `anime_watcher.exe`.
+
+The Windows builds are not code-signed yet, so SmartScreen may warn you.
+Click **More info**, then **Run anyway**.
+
+Check a download against `SHA256SUMS.txt` if you want to verify it.
+
 ## Running from source
 
-Requires the Flutter SDK (stable channel) with Linux desktop support
-enabled (`flutter config --enable-linux-desktop`).
+Requires the Flutter SDK (stable channel, 3.47.5 is what CI uses) with
+desktop support enabled for your platform
+(`flutter config --enable-linux-desktop` or `--enable-windows-desktop`).
 
-**Runtime/build libraries** — the built-in player links against mpv, and
-the database uses sqlite3 at runtime:
+**Linux runtime/build libraries** — the built-in player links against mpv,
+and the database uses sqlite3 at runtime:
 
 ```sh
 # Arch
@@ -59,42 +116,54 @@ sudo apt install libmpv-dev libsqlite3-dev libgtk-3-dev cmake ninja-build clang 
 Then:
 
 ```sh
-git clone <this repo>
+git clone https://github.com/Ijaj/anime-watcher.git
 cd anime-watcher
 flutter pub get
 flutter run -d linux   # or -d windows
 ```
 
-A built-in MyAnimeList client ID is included so it works out of the box;
-use your own with `--dart-define=MAL_CLIENT_ID=<id>`, or set one later in
-Settings.
+To build with a client ID baked in for your own use, add
+`--dart-define=MAL_CLIENT_ID=<id>`. Otherwise paste it into Settings (see
+[MyAnimeList client ID](#myanimelist-client-id)).
 
 The library database and cached covers live in the app-support directory
 (`anime_watcher.db`, `covers/`).
 
-## Building a release / installing it
+## Building release files
+
+Linux:
 
 ```sh
 flutter build linux --release
+scripts/package_linux.sh 0.1.0   # writes dist/anime-watcher-0.1.0-linux-x64.tar.gz
 ```
 
-produces a self-contained bundle at `build/linux/x64/release/bundle/`
-(the Flutter engine, app code and assets are all in there — the only
-things it still needs from the host are the system libraries above, which
-`ldd` shows are otherwise universal desktop-Linux libraries, not anything
-specific to this app). To install it as a normal application:
+The build is in `build/linux/x64/release/bundle/`. It needs the system
+libraries listed above from the host; they are standard desktop-Linux
+libraries.
+
+Windows (on Windows, with Visual Studio's C++ desktop workload):
 
 ```sh
-./packaging/linux/install.sh          # installs to ~/.local, adds a launcher
-                                       # + app-menu entry, then installs
-                                       # mpv/sqlite3/gtk3 via pacman/apt/dnf/
-                                       # zypper if they're missing
-./packaging/linux/install.sh --system # installs to /opt instead (needs sudo)
-./packaging/linux/uninstall.sh        # removes it again
+flutter build windows --release   # output in build/windows/x64/runner/Release/
 ```
 
-Run `install.sh --no-deps` to skip the package-manager step if you'd
-rather manage those libraries yourself.
+To make the installer, see [packaging/windows/README.md](packaging/windows/README.md)
+(uses Inno Setup's `iscc`).
+
+## Known limitations
+
+- Anime only. Movies and TV series are planned.
+- Linux and Windows desktop only.
+- Windows builds are unsigned, so SmartScreen warns on first run.
+- Covers and details need your own MyAnimeList client ID.
+
+## License
+
+Anime Watcher is licensed under the Apache License 2.0. See
+[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright 2026 Ijaj. Release builds
+include mpv (via media_kit) and other third-party components under their own
+licenses.
 
 ## Tests
 
