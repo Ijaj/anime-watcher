@@ -1,0 +1,37 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main, ccr-54808fbe-o2di87-windows]
+  pull_request:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.5
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter build windows --release
+      - name: Check release folder contents
+        shell: bash
+        run: |
+          dir=build/windows/x64/runner/Release
+          ls -la "$dir"
+          missing=0
+          for f in anime_watcher.exe libmpv-2.dll sqlite3.dll; do
+            if [ ! -f "$dir/$f" ]; then
+              echo "::error::missing $f in $dir"
+              missing=1
+            fi
+          done
+          exit $missing
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anime-watcher-windows-x64
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
