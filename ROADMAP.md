@@ -104,25 +104,23 @@ Status legend: ✅ done · 🚧 in progress · ⬜ not started
 - ⬜ TMDB (or OMDB) client for `MediaType.movie` / `MediaType.series`.
 - ⬜ Metadata-provider abstraction so the add flow is source-agnostic.
 
-## Phase 8 — Polish & release ⬜
+## Phase 8 — Polish & release 🚧
+
+The v0.1.0 release plan (decisions, shared contract, agent work split,
+release checklist) lives in [docs/RELEASE.md](docs/RELEASE.md).
 
 - ✅ Bump `win32` / `archive` in `pubspec.lock` — the previously locked
   versions do not compile on Dart ≥ 3.5.
 - ✅ Remove unused dependencies (`play_video`, `json_theme`, `toastification`,
   `fullscreen_window`, `filesystem_picker`).
 - ⬜ Clear remaining lints, add widget tests.
-- ⬜ Toolchain floor: `pubspec.yaml` allows Dart ≥ 3.2.2 (Flutter 3.16), but
-  `sqflite_common_ffi ^2.3.3` needs Dart ≥ 3.3 (Flutter ≥ 3.19), so
-  `pub get` fails on 3.16. The code itself analyzes and passes all tests on
-  3.16.9 when that constraint is loosened to `>=2.3.0 <2.3.3`; decide
-  whether to lower the constraint or raise the SDK floor.
 - ✅ CI (format + analyze + test) via GitHub Actions on ubuntu-latest.
 - ✅ Linux bundle + installer: `flutter build linux --release` produces a
   self-contained `bundle/`; `packaging/linux/install.sh` installs it
   per-user or system-wide, adds a launcher and app-menu entry, and installs
   the mpv/sqlite3/gtk3 runtime libraries via pacman/apt/dnf/zypper.
-- ⬜ Windows installer (MSIX); app icon for the Linux .desktop entry beyond
-  the placeholder `assets/logo.png`.
+- ⬜ Windows installer and portable zip, and the app icon set: see
+  [docs/RELEASE.md](docs/RELEASE.md).
 
 ---
 
