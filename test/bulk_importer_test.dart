@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'fakes.dart';
+import 'fakes_a12.dart';
 
 void main() {
   late Directory tmp;
@@ -108,5 +109,22 @@ void main() {
     final saved = (await repo.entries()).firstWhere((e) => e.item.rootPath == offline.path).item;
     expect((saved.title, saved.malId), ('Sousou no Frieren', 1));
     expect(saved.genres, isEmpty, reason: 'details failed, so only search-result fields are saved');
+  });
+
+  test('without a client ID prepare makes no requests and addAll adds without metadata', () async {
+    final noId = NoIdMalClient();
+    final importer = BulkImporter(repo, noId);
+    final c = await importer.prepare(await show('Frieren'));
+    expect(c.match, isNull);
+    expect(c.matches, isEmpty);
+    expect(c.include, isTrue);
+    expect(c.error, isNull);
+    expect(c.title, 'Frieren');
+
+    final result = await importer.addAll([c]);
+    expect(result.added, 1);
+    expect(noId.searchCalls, 0);
+    expect(noId.detailsCalls, 0);
+    expect((await repo.entries()).single.item.title, 'Frieren');
   });
 }

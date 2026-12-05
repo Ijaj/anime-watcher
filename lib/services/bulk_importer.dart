@@ -96,18 +96,23 @@ class BulkImporter {
     if (episodes.isEmpty) {
       return ImportCandidate(path: path, folderTitle: title, error: 'No video files');
     }
+    final candidate = ImportCandidate(path: path, folderTitle: title, episodes: episodes);
+    // Without a client ID there is nothing to match against: every folder
+    // starts as "no metadata" and no request is made.
+    if (malClient.hasClientId) await match(candidate);
+    return candidate;
+  }
+
+  /// Searches MAL for [c] and picks the top result. Never throws: failures
+  /// are recorded in [ImportCandidate.error].
+  Future<void> match(ImportCandidate c) async {
     try {
-      final matches = await malClient.search(title);
-      return ImportCandidate(
-        path: path,
-        folderTitle: title,
-        episodes: episodes,
-        matches: matches,
-        match: matches.isEmpty ? null : matches.first,
-        error: matches.isEmpty ? 'No MyAnimeList match' : null,
-      );
+      final matches = await malClient.search(c.folderTitle);
+      c.matches = matches;
+      c.match = matches.isEmpty ? null : matches.first;
+      c.error = matches.isEmpty ? 'No MyAnimeList match' : null;
     } on MalException catch (e) {
-      return ImportCandidate(path: path, folderTitle: title, episodes: episodes, error: e.message);
+      c.error = e.message;
     }
   }
 
