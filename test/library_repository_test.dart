@@ -82,14 +82,25 @@ void main() {
     expect(repo.watchedThreshold, AppConfig.watchedThreshold);
   });
 
-  test('MAL client ID override falls back to the default', () async {
-    expect(await repo.malClientId(), AppConfig.malClientId);
+  test('MAL client ID is empty when unset', () async {
+    expect(await repo.malClientIdOverride(), isNull);
+    expect(await repo.malClientId(), '');
+  });
+
+  test('MAL client ID save, trim and clear round-trip', () async {
     await repo.setMalClientId('  abc123 ');
     expect(await repo.malClientIdOverride(), 'abc123');
     expect(await repo.malClientId(), 'abc123');
+    expect(await repo.setting(LibraryRepository.malClientIdKey), 'abc123', reason: 'stored trimmed');
+
     await repo.setMalClientId('   ');
     expect(await repo.malClientIdOverride(), isNull);
-    expect(await repo.malClientId(), AppConfig.malClientId);
+    expect(await repo.malClientId(), '');
+
+    await repo.setMalClientId('xyz789');
+    await repo.setMalClientId(null);
+    expect(await repo.malClientIdOverride(), isNull);
+    expect(await repo.malClientId(), '');
   });
 
   test('clearWatchHistory forgets all progress', () async {
