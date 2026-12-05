@@ -1,0 +1,112 @@
+name: Bug report
+description: Report a problem with Anime Watcher
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Fill in each part below. Logs and
+        steps help us find the cause quickly.
+
+        **Never paste your MyAnimeList client ID** into this issue, in the
+        steps, the logs or a screenshot.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: App version
+      description: Shown in the release you installed, or the release candidate tag (for example `0.1.0` or `v0.1.0-rc1`).
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: How you installed it
+      options:
+        - Linux tarball with install.sh
+        - Linux tarball, run from the extracted folder
+        - Linux, built from source
+        - Windows installer (setup.exe)
+        - Windows portable zip
+        - Windows, built from source
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os_details
+    attributes:
+      label: System details
+      description: Linux distribution, desktop session (Wayland or X11), or Windows version and display scale.
+      placeholder: "Ubuntu 24.04, Wayland, GNOME 46"
+    validations:
+      required: true
+  - type: dropdown
+    id: mal_client_id
+    attributes:
+      label: MyAnimeList client ID state
+      description: Do not paste the ID itself. Choose the state that matches what Settings shows.
+      options:
+        - No ID set (Settings shows "No client ID set — metadata lookup is off")
+        - ID set and working (Settings shows "Using your client ID")
+        - ID set but rejected ("MyAnimeList rejected the client ID. Check it in Settings.")
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact steps, numbered, starting from a fresh start of the app if you can.
+      placeholder: |
+        1. Open Anime Watcher
+        2. Click ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: What happened instead. Include any message the app showed, word for word.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Start the app from a terminal and copy the output from when the
+        problem happened. On Linux run `anime-watcher`. On Windows run
+        `anime_watcher.exe` from Command Prompt.
+      render: shell
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Screenshots (drag them into this box), the file and folder layout of the show involved, anything else that may help. Do not include your MyAnimeList client ID.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this one is not already reported.
+          required: true
+        - label: I removed my MyAnimeList client ID from everything I pasted here.
+          required: true
