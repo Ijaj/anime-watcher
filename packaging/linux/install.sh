@@ -11,6 +11,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_NAME=anime_watcher
+APP_ID=io.github.ijaj.AnimeWatcher
 LAUNCHER_NAME=anime-watcher
 
 SYSTEM_INSTALL=0
@@ -30,8 +31,8 @@ for arg in "$@"; do
   esac
 done
 
-# Find the built bundle: next to this script (release tarball layout) or in
-# the repo's build/ output (running straight from a checkout).
+# Find the built bundle: bundle/ next to this script (release tarball layout)
+# or in the repo's build/ output (running straight from a checkout).
 if [ -d "$SCRIPT_DIR/bundle" ]; then
   BUNDLE_DIR="$SCRIPT_DIR/bundle"
 elif [ -d "$SCRIPT_DIR/../../build/linux/x64/release/bundle" ]; then
@@ -68,12 +69,14 @@ exec "$INSTALL_ROOT/$APP_NAME" "\$@"
 EOF
 $SUDO chmod +x "$BIN_DIR/$LAUNCHER_NAME"
 
-if [ -f "$SCRIPT_DIR/../../assets/logo.png" ]; then
-  $SUDO cp "$SCRIPT_DIR/../../assets/logo.png" "$ICON_DIR/$LAUNCHER_NAME.png"
+ICON_SRC="$BUNDLE_DIR/data/flutter_assets/assets/logo.png"
+if [ -f "$ICON_SRC" ]; then
+  $SUDO cp "$ICON_SRC" "$ICON_DIR/$APP_ID.png"
+else
+  echo "warning: icon not found at $ICON_SRC — the menu entry will have no icon." >&2
 fi
 
-$SUDO sed "s/Exec=anime-watcher/Exec=$LAUNCHER_NAME/;s/Icon=anime-watcher/Icon=$LAUNCHER_NAME/" \
-  "$SCRIPT_DIR/anime-watcher.desktop" | $SUDO tee "$DESKTOP_DIR/$LAUNCHER_NAME.desktop" >/dev/null
+$SUDO cp "$SCRIPT_DIR/$APP_ID.desktop" "$DESKTOP_DIR/$APP_ID.desktop"
 
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;

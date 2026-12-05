@@ -2,6 +2,7 @@
 # Removes what install.sh put in place. Use --system to match a --system install.
 set -euo pipefail
 
+APP_ID=io.github.ijaj.AnimeWatcher
 LAUNCHER_NAME=anime-watcher
 SYSTEM_INSTALL=0
 [ "${1:-}" = "--system" ] && SYSTEM_INSTALL=1
@@ -22,5 +23,8 @@ else
 fi
 
 $SUDO rm -rf "$INSTALL_ROOT"
-$SUDO rm -f "$BIN_DIR/$LAUNCHER_NAME" "$DESKTOP_DIR/$LAUNCHER_NAME.desktop" "$ICON_DIR/$LAUNCHER_NAME.png"
-echo "Removed anime_watcher (kept ~/.local/share/anime_watcher app data / database, if any)."
+$SUDO rm -f "$BIN_DIR/$LAUNCHER_NAME" \
+  "$DESKTOP_DIR/$APP_ID.desktop" "$ICON_DIR/$APP_ID.png"
+# Files written by earlier pre-release builds under the old names.
+$SUDO rm -f "$DESKTOP_DIR/$LAUNCHER_NAME.desktop" "$ICON_DIR/$LAUNCHER_NAME.png"
+echo "Removed Anime Watcher. Your library database and settings were not deleted."
