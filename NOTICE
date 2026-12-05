@@ -1,0 +1,7 @@
+Anime Watcher
+Copyright 2026 Ijaj
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+Release builds include mpv (via media_kit) and other third-party components,
+each distributed under its own license.
