@@ -133,9 +133,10 @@ The library database and cached covers (`anime_watcher.db`, `covers/`) live in
 the app-support directory:
 
 - **Linux:** `~/.local/share/io.github.ijaj.AnimeWatcher/` (or
-  `$XDG_DATA_HOME/io.github.ijaj.AnimeWatcher/`). Data from earlier
-  development builds (old ID `com.example.anime_watcher`) is not picked up
-  automatically.
+  `$XDG_DATA_HOME/io.github.ijaj.AnimeWatcher/`). If that folder doesn't
+  exist yet but an older `~/.local/share/anime_watcher/` does, the app keeps
+  using the older one. Data under the old development ID
+  (`com.example.anime_watcher`) is not picked up.
 - **Windows:** `%APPDATA%\Ijaj\Anime Watcher\` (Roaming), named after the
   company and product name in the exe.
 

@@ -16,7 +16,9 @@ release candidate's GitHub pre-release page. Each platform gets its own
 
 - **Fresh app-support folder.** Quit the app first. Then delete the folder
   that holds `anime_watcher.db` and `covers/`:
-  - Linux: `~/.local/share/io.github.ijaj.AnimeWatcher/`.
+  - Linux: `~/.local/share/io.github.ijaj.AnimeWatcher/`. (If that folder
+    is missing, an older `~/.local/share/anime_watcher/` is used instead, so
+    delete that too.)
   - Windows: `%APPDATA%\Ijaj\Anime Watcher\`.
 - **Test library.** Make a folder, for example `~/anime-test/`, with a few
   show folders. Use short video files of any format the player supports
