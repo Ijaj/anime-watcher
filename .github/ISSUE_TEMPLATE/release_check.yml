@@ -1,0 +1,189 @@
+name: Release check
+description: Record the manual test results for one platform and one release candidate
+title: "[Release check] "
+labels: ["release-check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        File one issue per platform for each release candidate. Run the
+        checklist in `docs/TESTING.md` in the repository, using a fresh
+        app-support folder and the files from the release candidate's
+        pre-release page.
+
+        Tick an item only when it passed exactly as written. Leave failed
+        or skipped items unticked, and explain them in **Notes**. File a
+        `bug_report` issue for each failure and link it under **Failures**.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: rc_tag
+    attributes:
+      label: Release candidate tag
+      placeholder: "v0.1.0-rc1"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Test environment
+      description: Linux distribution and desktop session (Wayland or X11), or Windows version and display scale.
+      placeholder: "Fedora 41, X11"
+    validations:
+      required: true
+  - type: checkboxes
+    id: s1_install
+    attributes:
+      label: "1. Install and uninstall"
+      description: Linux items are 1.1 to 1.4, Windows items are 1.5 to 1.7. Item 1.8 is for both.
+      options:
+        - label: "1.1 (Linux) Tarball with install.sh installs per-user, menu entry and launcher work"
+          required: false
+        - label: "1.2 (Linux) install.sh --no-deps installs the same files without a package manager step"
+          required: false
+        - label: "1.3 (Linux) sudo install.sh --system installs under /opt"
+          required: false
+        - label: "1.4 (Linux) uninstall.sh removes the binary, launcher and menu entry"
+          required: false
+        - label: "1.5 (Windows) Installer runs per-user with no admin prompt, shortcuts work"
+          required: false
+        - label: "1.6 (Windows) Uninstall from Settings removes the program and shortcuts"
+          required: false
+        - label: "1.7 (Windows) Portable zip runs with no install and no missing DLL error"
+          required: false
+        - label: "1.8 (Both) SHA256SUMS.txt matches the downloaded files"
+          required: false
+  - type: checkboxes
+    id: s2_client_id
+    attributes:
+      label: "2. MyAnimeList client ID"
+      options:
+        - label: "2.1 No ID: home banner shows, and its Open Settings button opens Settings"
+          required: false
+        - label: "2.2 No ID: Settings shows the S1 and S3 texts, and the copy button copies the URL"
+          required: false
+        - label: "2.3 No ID: add dialog shows S4 and S5, and Add Without Metadata adds the show"
+          required: false
+        - label: "2.4 No ID: bulk import shows S4 and S5, and Add All Without Metadata adds the folders"
+          required: false
+        - label: "2.5 Valid ID: Using your client ID is shown, lookup works, and the ID survives a restart"
+          required: false
+        - label: "2.6 Cleared ID: S1 returns, and the home banner returns on an empty library"
+          required: false
+        - label: "2.7 Rejected ID: S7 is shown and the app does not crash"
+          required: false
+  - type: checkboxes
+    id: s3_adding
+    attributes:
+      label: "3. Adding shows"
+      options:
+        - label: "3.1 Single add shows the preview, sidebar entry, cover and episodes grouped by season"
+          required: false
+        - label: "3.2 Episode numbers are right for S01E05, Show - 05, EP05 and [05] names"
+          required: false
+        - label: "3.3 Adding the same folder twice is refused"
+          required: false
+        - label: "3.4 Bulk import: native folder picker works and the folder already in the library is skipped"
+          required: false
+        - label: "3.5 Bulk review actions (keep, change match, search again, add without metadata, skip) work"
+          required: false
+  - type: checkboxes
+    id: s4_playback
+    attributes:
+      label: "4. Playback and progress"
+      options:
+        - label: "4.1 An episode plays with video and audio"
+          required: false
+        - label: "4.2 Playback resumes at the saved position after quit and reopen"
+          required: false
+        - label: "4.3 Reaching 90 % marks the episode watched"
+          required: false
+        - label: "4.4 Auto-advance to the next episode, and Back returns to the library"
+          required: false
+        - label: "4.5 Manual mark watched and unwatched work and survive a restart"
+          required: false
+        - label: "4.6 Continue button and Continue watching shelf work"
+          required: false
+        - label: "4.7 Shortcuts: Space, J / I, Left / Right, Up / Down, F"
+          required: false
+        - label: "4.8 Shortcuts: N / P, Shift+N / Shift+P, and media next / previous keys if available"
+          required: false
+        - label: "4.9 Esc leaves fullscreen first, then goes back to the library"
+          required: false
+  - type: checkboxes
+    id: s5_offline
+    attributes:
+      label: "5. Offline use and changes on disk"
+      options:
+        - label: "5.1 Covers still show with the network off after a restart"
+          required: false
+        - label: "5.2 Browsing and playback work with the network off"
+          required: false
+        - label: "5.3 Rescan picks up a new episode file"
+          required: false
+        - label: "5.4 Startup rescan picks up a new episode file, with one summary snackbar"
+          required: false
+        - label: "5.5 A missing folder is skipped and its watch history is kept"
+          required: false
+        - label: "5.6 A folder with no videos is skipped and its watch history is kept"
+          required: false
+        - label: "5.7 Search and sort work, and the sort choice survives a restart"
+          required: false
+        - label: "5.8 Removing a show leaves its files on disk"
+          required: false
+  - type: checkboxes
+    id: s6_settings
+    attributes:
+      label: "6. Settings"
+      options:
+        - label: "6.1 Watched threshold change applies and survives a restart"
+          required: false
+        - label: "6.2 Clear watch history clears progress and keeps library items"
+          required: false
+  - type: checkboxes
+    id: s7_desktop
+    attributes:
+      label: "7. Desktop integration"
+      options:
+        - label: "7.1 (Linux, Wayland) Title, taskbar icon and launcher grouping are correct"
+          required: false
+        - label: "7.2 (Linux, X11) Title, taskbar icon and launcher grouping are correct"
+          required: false
+        - label: "7.3 (Windows) Title bar, taskbar and exe Properties show the right names and copyright"
+          required: false
+        - label: "7.4 (Windows) At 150 % and 200 % scale, text is sharp and no control is cut off"
+          required: false
+        - label: "7.5 (Windows) Window renders as designed and does not crash"
+          required: false
+  - type: textarea
+    id: failures
+    attributes:
+      label: Failures
+      description: One line per failed item, with its ID and the link to the bug_report issue.
+      placeholder: |
+        - 4.3: episode not marked watched at 90 % (#12)
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Items not run and why, anything odd that passed, and whether app data was kept after uninstall.
+    validations:
+      required: false
+  - type: checkboxes
+    id: done
+    attributes:
+      label: Sign-off
+      options:
+        - label: I used a fresh app-support folder and the files from the release candidate's pre-release page.
+          required: true
+        - label: I did not include my MyAnimeList client ID anywhere in this issue.
+          required: true
