@@ -16,9 +16,10 @@ release candidate's GitHub pre-release page. Each platform gets its own
 
 - **Fresh app-support folder.** Quit the app first. Then delete the folder
   that holds `anime_watcher.db` and `covers/`:
-  - Linux: `find ~/.local/share -name anime_watcher.db` shows the folder.
-  - Windows: search for `anime_watcher.db` under `%APPDATA%` and
-    `%LOCALAPPDATA%`.
+  - Linux: `~/.local/share/io.github.ijaj.AnimeWatcher/`. (An older
+    `~/.local/share/anime_watcher/` is used instead if it exists, so delete
+    that too.)
+  - Windows: `%APPDATA%\Ijaj\Anime Watcher\`.
 - **Test library.** Make a folder, for example `~/anime-test/`, with a few
   show folders. Use short video files of any format the player supports
   (MP4 or MKV). Example layout:
@@ -62,7 +63,7 @@ and why.
 | ID | Platform | Step | Pass when |
 |---|---|---|---|
 | 1.1 | Linux | Extract the tarball (`tar -xzf anime-watcher-<ver>-linux-x64.tar.gz`), then run `./anime-watcher-<ver>/install.sh`. Let it install missing libraries. | Installs under `~/.local` without asking for root. The app-menu entry "Anime Watcher" and its icon appear. Running `anime-watcher` in a terminal opens the app on the empty library. Any package manager step finishes without errors. |
-| 1.2 | Linux | Run `install.sh --no-deps` on a clean user account. | Installs the same files and launcher. No package manager runs, and the script says so. |
+| 1.2 | Linux | Run `install.sh --no-deps` on a clean user account. | Installs the same files and launcher. No package manager runs. |
 | 1.3 | Linux | Run `sudo ./install.sh --system`. | Installs under `/opt`. The launcher and app-menu entry work for all users. |
 | 1.4 | Linux | Run `uninstall.sh` for the install you made in 1.1 and in 1.3 (use the copy in the same folder as that install). | The binary, launcher and app-menu entry are gone. The app no longer starts from the menu or the terminal. Note in the issue whether the library data (`anime_watcher.db`, `covers/`) was kept or removed, and check the result matches what the script printed. |
 | 1.5 | Windows | Run `anime-watcher-<ver>-windows-x64-setup.exe`. Choose the Start menu shortcut and the optional desktop shortcut. | Installs to `%LOCALAPPDATA%\Programs\Anime Watcher` with no administrator prompt. The Start menu item "Anime Watcher" and the chosen shortcuts exist. The app starts when the installer finishes or from the shortcut. Expected: SmartScreen warns because builds are unsigned. Pass when "More info", then "Run anyway" lets the install continue. |

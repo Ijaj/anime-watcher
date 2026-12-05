@@ -47,12 +47,13 @@ details.
 
 To get one:
 
-1. Create a client ID at https://myanimelist.net/apiconfig (App Type: other),
-   then paste it here.
+1. Sign in to MyAnimeList and create a client ID at
+   https://myanimelist.net/apiconfig (App Type: other).
 2. Open **Settings** in Anime Watcher, paste the ID and save.
 
 The ID is stored locally in the app's database (`anime_watcher.db`) and is
-only sent to MyAnimeList. Settings shows whether an ID is saved, and
+only sent to the MyAnimeList API (`api.myanimelist.net`); cover images are
+downloaded without it. Settings shows whether an ID is saved, and
 changes take effect immediately. If MyAnimeList rejects the ID, the app
 says so and asks you to check it in Settings.
 
@@ -126,8 +127,18 @@ To build with a client ID baked in for your own use, add
 `--dart-define=MAL_CLIENT_ID=<id>`. Otherwise paste it into Settings (see
 [MyAnimeList client ID](#myanimelist-client-id)).
 
-The library database and cached covers live in the app-support directory
-(`anime_watcher.db`, `covers/`).
+## Where your data lives
+
+The library database and cached covers (`anime_watcher.db`, `covers/`) live in
+the app-support directory:
+
+- **Linux:** `~/.local/share/io.github.ijaj.AnimeWatcher/` (or
+  `$XDG_DATA_HOME/io.github.ijaj.AnimeWatcher/`). If an older
+  `~/.local/share/anime_watcher/` folder already exists, the app keeps using it.
+- **Windows:** `%APPDATA%\Ijaj\Anime Watcher\` (Roaming), named after the
+  company and product name in the exe.
+
+Uninstalling does not delete this folder. Delete it yourself to start fresh.
 
 ## Building release files
 
