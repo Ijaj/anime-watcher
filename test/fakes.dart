@@ -7,7 +7,7 @@ class FakeMalClient extends MalClient {
   final bool failDetails;
   final List<String> queries = [];
 
-  FakeMalClient(this.results, {this.failDetails = false});
+  FakeMalClient(this.results, {this.failDetails = false}) : super(clientId: 'test-client-id');
 
   @override
   Future<List<MalSearchResult>> search(String query) async {

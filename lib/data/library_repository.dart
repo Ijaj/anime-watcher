@@ -374,7 +374,8 @@ class LibraryRepository extends ChangeNotifier {
 
   static double _clampThreshold(double v) => v.clamp(minWatchedThreshold, 1.0).toDouble();
 
-  /// The user's MyAnimeList client ID, or null to use [AppConfig.malClientId].
+  /// The user's MyAnimeList client ID, or null to use [AppConfig.malClientId]
+  /// (empty unless set with `--dart-define`).
   Future<String?> malClientIdOverride() async {
     final id = (await setting(malClientIdKey))?.trim();
     return id == null || id.isEmpty ? null : id;

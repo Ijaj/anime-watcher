@@ -34,7 +34,7 @@ Status legend: ✅ done · 🚧 in progress · ⬜ not started
 
 ---
 
-## 2. Step 0 — Orchestrator prep (before any agent is spawned) ⬜
+## 2. Step 0 — Orchestrator prep (before any agent is spawned) ✅
 
 Done once by the orchestrator (the main session), in one commit on the
 integration branch `ccr-54808fbe-o2di87`. Every agent branches from this
@@ -42,44 +42,44 @@ commit. It is small (well under an hour) and is what lets the agents run
 without waiting for each other.
 
 ### 2.1 Toolchain shared by all agents
-- ⬜ Install Flutter **3.47.5** at `/opt/flutter` and `apt-get install -y
+- ✅ Install Flutter **3.47.5** at `/opt/flutter` and `apt-get install -y
   libsqlite3-dev` so every agent can run `flutter analyze` / `flutter test`
   locally.
-- ⬜ Run `flutter pub get` once to fill the shared pub cache. Agents then use
+- ✅ Run `flutter pub get` once to fill the shared pub cache. Agents then use
   `flutter pub get --offline`, so parallel runs don't race on downloads.
-- ⬜ If Flutter cannot be downloaded in the container, agents fall back to
+- ✅ If Flutter cannot be downloaded in the container, agents fall back to
   `dart format` plus code review only, and the orchestrator's merge gate
   (section 5) relies on CI instead.
 
 ### 2.2 Contract code (so dependent work compiles from day one)
-- ⬜ `lib/config.dart`: `MAL_CLIENT_ID` default value becomes `''`.
-- ⬜ `lib/services/mal_client.dart`: add
+- ✅ `lib/config.dart`: `MAL_CLIENT_ID` default value becomes `''`.
+- ✅ `lib/services/mal_client.dart`: add
   - `class MalNoClientIdException extends MalException` with the message
     **S4** (section 3.2);
   - `bool get hasClientId => clientId.trim().isNotEmpty;`
   - `_get` throws `MalNoClientIdException` **before** any network request
     when `!hasClientId`.
-- ⬜ `lib/pages/settings_page.dart`: add
+- ✅ `lib/pages/settings_page.dart`: add
   `static Future<void> open(BuildContext context, LibraryRepository repository, MalClient malClient)`
   (pushes the page). `home.dart`'s `_openSettings` may keep its own code.
-- ⬜ `test/fakes.dart`: `FakeMalClient` passes `clientId: 'test-client-id'`
+- ✅ `test/fakes.dart`: `FakeMalClient` passes `clientId: 'test-client-id'`
   to `super`, so existing tests keep "having" an ID.
 
 ### 2.3 Split shared test files (so each agent owns its own tests)
-- ⬜ Move the helpers at the top of `test/widget_test.dart` (lines 1–60:
+- ✅ Move the helpers at the top of `test/widget_test.dart` (lines 1–60:
   `pumpApp` etc.) to `test/test_helpers.dart`.
-- ⬜ Split the rest of `test/widget_test.dart` into:
+- ✅ Split the rest of `test/widget_test.dart` into:
   - `test/home_test.dart` — empty state, continue shelf, sidebar search,
     startup rescan;
   - `test/add_item_dialog_test.dart` — add dialog layout;
   - `test/bulk_import_dialog_test.dart` — bulk import review;
   - `test/settings_page_test.dart` — settings save / clear.
   Delete `test/widget_test.dart`.
-- ⬜ `flutter test` passes; commit; note the commit hash as **BASE** in the
+- ✅ `flutter test` passes; commit; note the commit hash as **BASE** in the
   agent prompts.
 
 ### 2.4 Permissions needed from the maintainer
-- ⬜ Permission for agent **A14** to push a second branch,
+- ✅ Permission for agent **A14** to push a second branch,
   `ccr-54808fbe-o2di87-windows`, because Windows can only be built on a
   GitHub Windows runner, not in the Linux container. No other agent pushes;
   all others commit locally in their worktree.
@@ -116,8 +116,8 @@ contract anyway; the orchestrator decides afterwards.
 | S5 | Button next to S4 and S6 | `Open Settings` |
 | S6 | Home banner (empty library and no ID) | `Add your MyAnimeList client ID in Settings to fetch covers and details.` |
 | S7 | Rejected ID (exists already) | `MyAnimeList rejected the client ID. Check it in Settings.` |
-| S8 | Add dialog, no-metadata action | `Add without metadata` |
-| S9 | Bulk dialog, no-ID action | `Add all without metadata` |
+| S8 | Add dialog, no-metadata action (existing button) | `Add Without Metadata` |
+| S9 | Bulk dialog, no-ID action | `Add All Without Metadata` |
 
 S3 shows the URL as selectable text with a copy button (no `url_launcher`;
 rule: no new packages).

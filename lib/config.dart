@@ -3,13 +3,11 @@
 /// Override at build/run time with:
 ///   flutter run --dart-define=MAL_CLIENT_ID=`your client id`
 ///
-/// A client ID or watched threshold set on the Settings page (stored in the
-/// `settings` table) takes precedence over these defaults.
+/// There is no built-in MyAnimeList client ID: users paste their own on the
+/// Settings page (stored locally in the `settings` table), which takes
+/// precedence over these defaults. Without one, metadata lookup is off.
 class AppConfig {
-  static const String malClientId = String.fromEnvironment(
-    'MAL_CLIENT_ID',
-    defaultValue: '0e349e6cf6aa67da3ad146ec4d58d91d',
-  );
+  static const String malClientId = String.fromEnvironment('MAL_CLIENT_ID', defaultValue: '');
 
   static const String malBaseUrl = 'https://api.myanimelist.net/v2';
 

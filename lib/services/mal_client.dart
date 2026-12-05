@@ -34,6 +34,12 @@ class MalException implements Exception {
   String toString() => message;
 }
 
+/// Thrown by [MalClient.search] and [MalClient.details] when no client ID is
+/// set; no request is sent.
+class MalNoClientIdException extends MalException {
+  const MalNoClientIdException() : super('Add a MyAnimeList client ID in Settings to fetch covers and details.');
+}
+
 /// Minimal MyAnimeList v2 API client.
 class MalClient {
   static const detailFields = [
@@ -66,6 +72,10 @@ class MalClient {
 
   String get clientId => _dio.options.headers['X-MAL-Client-ID'] as String;
 
+  /// Whether a (non-blank) client ID is set; without one every request throws
+  /// [MalNoClientIdException].
+  bool get hasClientId => clientId.trim().isNotEmpty;
+
   /// Switches the client ID used by later requests.
   set clientId(String id) => _dio.options.headers['X-MAL-Client-ID'] = id;
 
@@ -84,6 +94,7 @@ class MalClient {
   Future<Map<String, dynamic>> details(int id) => _get('/anime/$id', {'fields': detailFields.join(',')});
 
   Future<Map<String, dynamic>> _get(String path, Map<String, dynamic> query) async {
+    if (!hasClientId) throw const MalNoClientIdException();
     try {
       final response = await _dio.get<Map<String, dynamic>>(path, queryParameters: query);
       return response.data ?? const {};

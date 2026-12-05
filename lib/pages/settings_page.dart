@@ -10,6 +10,14 @@ class SettingsPage extends StatefulWidget {
 
   const SettingsPage({super.key, required this.repository, required this.malClient});
 
+  /// Opens the settings page on top of the current route.
+  static Future<void> open(BuildContext context, LibraryRepository repository, MalClient malClient) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SettingsPage(repository: repository, malClient: malClient),
+        ),
+      );
+
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
