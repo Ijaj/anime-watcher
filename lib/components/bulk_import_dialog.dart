@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../data/library_repository.dart';
 import '../services/bulk_importer.dart';
+import '../pages/settings_page.dart';
 import '../services/mal_client.dart';
 
 /// Pick a parent folder, treat every sub-folder as a show, review the
@@ -38,6 +39,9 @@ class _BulkImportDialogState extends State<BulkImportDialog> {
   (int, int, String)? _progress;
   String? _error;
 
+  /// True when folders were scanned without a client ID, so they were not matched.
+  bool _unmatched = false;
+
   @override
   void dispose() {
     _pathController.dispose();
@@ -45,6 +49,26 @@ class _BulkImportDialogState extends State<BulkImportDialog> {
   }
 
   bool get _busy => _progress != null;
+
+  Future<void> _openSettings() async {
+    await SettingsPage.open(context, widget.repository, widget.malClient);
+    if (mounted) setState(() {});
+  }
+
+  /// Matches folders that were scanned before a client ID was saved.
+  Future<void> _matchNow() async {
+    final candidates = _candidates!.where((c) => c.episodes.isNotEmpty).toList();
+    for (var i = 0; i < candidates.length; i++) {
+      if (!mounted) return;
+      setState(() => _progress = (i, candidates.length, 'Matching…'));
+      await _importer.match(candidates[i]);
+    }
+    if (!mounted) return;
+    setState(() {
+      _unmatched = false;
+      _progress = null;
+    });
+  }
 
   Future<void> _browse() async {
     final dir = await FilePicker.getDirectoryPath(
@@ -79,6 +103,7 @@ class _BulkImportDialogState extends State<BulkImportDialog> {
       setState(() {
         _candidates = candidates;
         _skippedExisting = existing;
+        _unmatched = !widget.malClient.hasClientId;
         if (folders.isEmpty) {
           _error = existing > 0 ? 'Every sub-folder is already in your library.' : 'No sub-folders found.';
         }
@@ -121,6 +146,7 @@ class _BulkImportDialogState extends State<BulkImportDialog> {
     final candidates = _candidates;
     final chosen = candidates?.where((c) => c.include).length ?? 0;
     final progress = _progress;
+    final hasId = widget.malClient.hasClientId;
 
     return Dialog(
       backgroundColor: theme.colorScheme.surface.withAlpha(242),
@@ -138,6 +164,25 @@ class _BulkImportDialogState extends State<BulkImportDialog> {
                 'Every sub-folder is treated as one show and matched on MyAnimeList. '
                 'Review the matches before adding.',
               ),
+              if (!hasId) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(child: Text(const MalNoClientIdException().message)),
+                    const SizedBox(width: 12),
+                    OutlinedButton(onPressed: _busy ? null : _openSettings, child: const Text('Open Settings')),
+                  ],
+                ),
+              ] else if (_unmatched && candidates != null && candidates.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Expanded(child: Text('Client ID saved. Match these folders on MyAnimeList?')),
+                    const SizedBox(width: 12),
+                    OutlinedButton(onPressed: _busy ? null : _matchNow, child: const Text('Match Now')),
+                  ],
+                ),
+              ],
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -186,6 +231,7 @@ class _BulkImportDialogState extends State<BulkImportDialog> {
                       itemBuilder: (_, i) => _CandidateRow(
                         candidate: candidates[i],
                         enabled: !_busy,
+                        canMatch: hasId,
                         onChanged: () => setState(() {}),
                         onSearch: () => _research(candidates[i]),
                       ),
@@ -205,7 +251,7 @@ class _BulkImportDialogState extends State<BulkImportDialog> {
                   FilledButton.icon(
                     onPressed: _busy || chosen == 0 ? null : _addAll,
                     icon: const Icon(Icons.library_add),
-                    label: Text('Add $chosen ${chosen == 1 ? 'Show' : 'Shows'}'),
+                    label: Text(hasId ? 'Add $chosen ${chosen == 1 ? 'Show' : 'Shows'}' : 'Add All Without Metadata'),
                   ),
                 ],
               ),
@@ -220,12 +266,14 @@ class _BulkImportDialogState extends State<BulkImportDialog> {
 class _CandidateRow extends StatelessWidget {
   final ImportCandidate candidate;
   final bool enabled;
+  final bool canMatch;
   final VoidCallback onChanged;
   final VoidCallback onSearch;
 
   const _CandidateRow({
     required this.candidate,
     required this.enabled,
+    required this.canMatch,
     required this.onChanged,
     required this.onSearch,
   });
@@ -269,7 +317,7 @@ class _CandidateRow extends StatelessWidget {
             child: DropdownButton<int>(
               isExpanded: true,
               value: c.match?.id ?? -1,
-              onChanged: enabled && hasVideos
+              onChanged: enabled && hasVideos && canMatch
                   ? (id) {
                       c.match = id == -1 ? null : c.matches.firstWhere((m) => m.id == id);
                       onChanged();
@@ -288,11 +336,12 @@ class _CandidateRow extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Search MyAnimeList',
-            onPressed: enabled && hasVideos ? onSearch : null,
-            icon: const Icon(Icons.search),
-          ),
+          if (canMatch)
+            IconButton(
+              tooltip: 'Search MyAnimeList',
+              onPressed: enabled && hasVideos ? onSearch : null,
+              icon: const Icon(Icons.search),
+            ),
         ],
       ),
     );
