@@ -6,13 +6,17 @@ import 'package:anime_watcher/data/library_repository.dart';
 import 'package:anime_watcher/models/episode.dart';
 import 'package:anime_watcher/models/item.dart';
 import 'package:anime_watcher/pages/home.dart';
+import 'package:anime_watcher/pages/settings_page.dart';
 import 'package:anime_watcher/services/mal_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'fakes.dart';
 import 'test_helpers.dart';
+
+const _malBanner = 'Add your MyAnimeList client ID in Settings to fetch covers and details.';
 
 void main() {
   late LibraryRepository repo;
@@ -25,6 +29,71 @@ void main() {
 
     expect(find.textContaining('Your library is empty'), findsOneWidget);
     expect(find.text('Click + to add a show folder.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('empty library without a client ID shows the banner with Open Settings', (tester) async {
+    await tester.runAsync(() async => repo = LibraryRepository(await AppDatabase.open(path: inMemoryDatabasePath)));
+    await pumpApp(
+      tester,
+      HomePage(
+        repository: repo,
+        malClient: MalClient(clientId: ''),
+        autoRescan: false,
+      ),
+    );
+
+    expect(find.text(_malBanner), findsOneWidget);
+    expect(find.text('Open Settings'), findsOneWidget);
+    expect(find.text('Click + to add a show folder.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('empty library with a client ID hides the banner', (tester) async {
+    await tester.runAsync(() async => repo = LibraryRepository(await AppDatabase.open(path: inMemoryDatabasePath)));
+    await pumpApp(tester, HomePage(repository: repo, malClient: FakeMalClient({}), autoRescan: false));
+
+    expect(find.text(_malBanner), findsNothing);
+    expect(find.text('Open Settings'), findsNothing);
+    expect(find.text('Click + to add a show folder.'), findsOneWidget);
+  });
+
+  testWidgets('banner disappears once a client ID is saved in Settings', (tester) async {
+    final malClient = MalClient(clientId: '');
+    await tester.runAsync(() async => repo = LibraryRepository(await AppDatabase.open(path: inMemoryDatabasePath)));
+    await pumpApp(tester, HomePage(repository: repo, malClient: malClient, autoRescan: false));
+    expect(find.text(_malBanner), findsOneWidget);
+
+    await tester.tap(find.text('Open Settings'));
+    await settle(tester);
+    expect(find.byType(SettingsPage), findsOneWidget);
+
+    // Stands in for pasting and saving an ID on the Settings page.
+    malClient.clientId = 'test-client-id';
+    Navigator.of(tester.element(find.byType(SettingsPage))).pop();
+    await settle(tester);
+
+    expect(find.byType(SettingsPage), findsNothing);
+    expect(find.text(_malBanner), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('banner is not shown once the library has items', (tester) async {
+    await tester.runAsync(() async {
+      repo = LibraryRepository(await AppDatabase.open(path: inMemoryDatabasePath));
+      await repo.addItem(LibraryItem(type: MediaType.anime, title: 'Frieren', rootPath: '/frieren'), const []);
+    });
+    await pumpApp(
+      tester,
+      HomePage(
+        repository: repo,
+        malClient: MalClient(clientId: ''),
+        autoRescan: false,
+      ),
+    );
+
+    expect(find.text(_malBanner), findsNothing);
+    expect(find.text('Click + to add a show folder.'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

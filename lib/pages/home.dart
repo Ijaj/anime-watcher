@@ -164,9 +164,37 @@ class _HomePageState extends State<HomePage> {
     _toast('Added ${result.added} ${result.added == 1 ? 'show' : 'shows'}$failed', error: result.failures.isNotEmpty);
   }
 
-  Future<void> _openSettings() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => SettingsPage(repository: _repo, malClient: widget.malClient),
+  /// Opens Settings, then rebuilds so the banner notices a newly saved client ID.
+  Future<void> _openSettings() async {
+    await SettingsPage.open(context, _repo, widget.malClient);
+    if (mounted) setState(() {});
+  }
+
+  /// Empty-library content: a banner while no MyAnimeList client ID is set,
+  /// then the hint to add a folder.
+  Widget _emptyLibrary() => Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!widget.malClient.hasClientId)
+          Container(
+            key: const Key('mal-client-id-banner'),
+            constraints: const BoxConstraints(maxWidth: 560),
+            margin: const EdgeInsets.all(padding * 2),
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(12.0),
+            ),
+            child: Row(
+              children: [
+                const Expanded(child: Text('Add your MyAnimeList client ID in Settings to fetch covers and details.')),
+                TextButton(onPressed: _openSettings, child: const Text('Open Settings')),
+              ],
+            ),
+          ),
+        const Text('Click + to add a show folder.'),
+      ],
     ),
   );
 
@@ -340,7 +368,7 @@ class _HomePageState extends State<HomePage> {
                           child: !_loaded
                               ? const SizedBox.shrink()
                               : _entries.isEmpty
-                              ? const Center(child: Text('Click + to add a show folder.'))
+                              ? _emptyLibrary()
                               : ContinueWatchingShelf(
                                   items: _continue,
                                   onPlay: _playContinue,
