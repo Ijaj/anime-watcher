@@ -189,7 +189,7 @@ model shown, and a prompt containing: this file, its card below, and BASE.
 
 11 Haiku, 7 Sonnet. No file appears twice.
 
-**Progress:** A01–A13 and A15–A18 merged into `ccr-54808fbe-o2di87` (all passed the merge gate first time: no ownership violations, no conflicts). A14 (Windows build) in progress.
+**Progress:** all 18 agents plus V1 and V2 merged into `ccr-54808fbe-o2di87`; every branch passed the merge gate first time (no ownership violations, no conflicts). Windows CI is green (exe, `libmpv-2.dll`, `sqlite3.dll` in the build). Follow-ups by the orchestrator: restored the Linux legacy data-folder note V2 removed by mistake; added the `native_assets` install rule to `linux/CMakeLists.txt` (A14 found Windows was missing `sqlite3.dll` for the same reason) and library checks to both release jobs. Not verifiable in the container: the Linux release build (a GitHub download it needs is blocked here) — the rc1 run is its first real test.
 
 ### Agent cards
 
@@ -372,7 +372,7 @@ Write against the contract; the features land in parallel.
 
 ---
 
-## 5. Orchestrator: merge as results arrive 🚧
+## 5. Orchestrator: merge as results arrive ✅
 
 No agent waits for this; it runs while the others are still working.
 

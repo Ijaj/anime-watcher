@@ -52,6 +52,10 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build linux --release
+      - name: Check the bundle ships its native libraries
+        run: |
+          ls build/linux/x64/release/bundle/lib
+          ls build/linux/x64/release/bundle/lib/libsqlite3*.so* >/dev/null
       - name: Package tarball
         env:
           VERSION: ${{ needs.check.outputs.version }}
@@ -75,6 +79,12 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - run: flutter build windows --release
+      - name: Check the build ships its DLLs
+        shell: pwsh
+        run: |
+          foreach ($f in 'anime_watcher.exe', 'libmpv-2.dll', 'sqlite3.dll') {
+            if (-not (Test-Path "build\windows\x64\runner\Release\$f")) { throw "missing $f" }
+          }
       - name: Build installer and portable zip
         shell: pwsh
         env:
