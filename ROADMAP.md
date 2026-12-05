@@ -59,7 +59,7 @@ Status legend: ✅ done · 🚧 in progress · ⬜ not started
 
 - ✅ Sidebar lists the real library (cover thumbnail, title, progress).
 - ✅ Header: cover, title, genres, airing status, score, watched count,
-  "Continue watching" button.
+  "Continue" / "Play" button for the next episode.
 - ✅ Main content: episodes grouped by season, watched/partial indicators,
   click to play.
 - ✅ Item actions: rescan folder, remove from library.
@@ -79,7 +79,7 @@ Status legend: ✅ done · 🚧 in progress · ⬜ not started
 - ✅ Search / filter / sort in the sidebar (title filter; sort by title,
   recently watched or recently added — the sort choice is remembered).
 - 🚧 Settings page (gear button in the title block):
-  - ✅ MAL client ID (stored in `settings`, overrides the built-in /
+  - ✅ MAL client ID (stored in `settings`, overrides a
     `--dart-define` one), watched threshold (50–100 %), clear watch history.
   - ⬜ Default library folder, theme, player defaults (subtitle/audio
     language).
@@ -119,7 +119,8 @@ release checklist) lives in [docs/RELEASE.md](docs/RELEASE.md).
   self-contained `bundle/`; `packaging/linux/install.sh` installs it
   per-user or system-wide, adds a launcher and app-menu entry, and installs
   the mpv/sqlite3/gtk3 runtime libraries via pacman/apt/dnf/zypper.
-- ⬜ Windows installer and portable zip, and the app icon set: see
+- 🚧 Windows installer and portable zip (built by the release workflow,
+  not yet tested on Windows), and the app icon set: see
   [docs/RELEASE.md](docs/RELEASE.md).
 
 ---

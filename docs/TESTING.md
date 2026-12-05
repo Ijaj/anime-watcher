@@ -16,9 +16,7 @@ release candidate's GitHub pre-release page. Each platform gets its own
 
 - **Fresh app-support folder.** Quit the app first. Then delete the folder
   that holds `anime_watcher.db` and `covers/`:
-  - Linux: `~/.local/share/io.github.ijaj.AnimeWatcher/`. (An older
-    `~/.local/share/anime_watcher/` is used instead if it exists, so delete
-    that too.)
+  - Linux: `~/.local/share/io.github.ijaj.AnimeWatcher/`.
   - Windows: `%APPDATA%\Ijaj\Anime Watcher\`.
 - **Test library.** Make a folder, for example `~/anime-test/`, with a few
   show folders. Use short video files of any format the player supports
@@ -66,8 +64,8 @@ and why.
 | 1.2 | Linux | Run `install.sh --no-deps` on a clean user account. | Installs the same files and launcher. No package manager runs. |
 | 1.3 | Linux | Run `sudo ./install.sh --system`. | Installs under `/opt`. The launcher and app-menu entry work for all users. |
 | 1.4 | Linux | Run `uninstall.sh` for the install you made in 1.1 and in 1.3 (use the copy in the same folder as that install). | The binary, launcher and app-menu entry are gone. The app no longer starts from the menu or the terminal. Note in the issue whether the library data (`anime_watcher.db`, `covers/`) was kept or removed, and check the result matches what the script printed. |
-| 1.5 | Windows | Run `anime-watcher-<ver>-windows-x64-setup.exe`. Choose the Start menu shortcut and the optional desktop shortcut. | Installs to `%LOCALAPPDATA%\Programs\Anime Watcher` with no administrator prompt. The Start menu item "Anime Watcher" and the chosen shortcuts exist. The app starts when the installer finishes or from the shortcut. Expected: SmartScreen warns because builds are unsigned. Pass when "More info", then "Run anyway" lets the install continue. |
-| 1.6 | Windows | Uninstall from Settings, Apps, Installed apps. | The program folder and both shortcuts are removed. Note in the issue whether app data was kept, and check it matches what the uninstaller said. |
+| 1.5 | Windows | Run `anime-watcher-<ver>-windows-x64-setup.exe`. Tick the optional desktop shortcut or leave it unticked. | Installs to `%LOCALAPPDATA%\Programs\Anime Watcher` with no administrator prompt. The Start menu item "Anime Watcher" exists (always created), and the desktop shortcut exists only if it was ticked. The app starts from either shortcut. Expected: SmartScreen warns because builds are unsigned. Pass when "More info", then "Run anyway" lets the install continue. |
+| 1.6 | Windows | Uninstall from Settings, Apps, Installed apps. | The program folder and any shortcuts are removed. Note in the issue whether app data was kept, and check it matches what the uninstaller said. |
 | 1.7 | Windows | Extract the portable zip to a new folder (not `Program Files`). Run `anime_watcher.exe`. | The app starts with no install step, no shortcuts are created, and no "missing DLL" error appears. The folder contains `libmpv-2.dll` and `sqlite3.dll` next to the exe. |
 | 1.8 | Both | Check the downloaded file against `SHA256SUMS.txt`. Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`. Windows: `certutil -hashfile <file> SHA256` and compare by hand. | Each downloaded file's hash matches its line. |
 
@@ -80,7 +78,7 @@ section 3.2). Run 2.1 to 2.4 with no ID saved, on a fresh app-support folder.
 |---|---|---|---|
 | 2.1 | Both | Start on an empty library with no ID. | The home banner reads `Add your MyAnimeList client ID in Settings to fetch covers and details.` with an "Open Settings" button. The button opens Settings. |
 | 2.2 | Both | Open Settings. Read the helper text and instructions. Press the copy button next to the URL. Paste it somewhere. | The helper text reads `No client ID set — metadata lookup is off`. The instructions read `Create a client ID at https://myanimelist.net/apiconfig (App Type: other), then paste it here.` The URL is selectable text. The pasted text is exactly `https://myanimelist.net/apiconfig`. |
-| 2.3 | Both | Click the add button (Add a show), then type a title and search. | The dialog does not search. It shows `Add a MyAnimeList client ID in Settings to fetch covers and details.` with an "Open Settings" button. Choosing "Add Without Metadata" adds the show with the typed title. |
+| 2.3 | Both | Click the + button (tooltip "Add To Library"), then type a title and search. | The dialog does not search. It shows `Add a MyAnimeList client ID in Settings to fetch covers and details.` with an "Open Settings" button. Choosing "Add Without Metadata" adds the show with the typed title. |
 | 2.4 | Both | Start bulk import, pick a parent folder with two or more show folders. | The dialog shows the same no-ID message and "Open Settings" at the top. The action button reads `Add All Without Metadata`. It adds every chosen folder without metadata. No match review is shown. |
 | 2.5 | Both | Paste a valid client ID in Settings and save. Go back to the home screen. Add a show. Close and reopen the app. | Settings shows `Using your client ID`. The home banner is gone. The add dialog searches and shows cover, genres and episode count. After the restart the ID is still saved and Settings still shows `Using your client ID`. |
 | 2.6 | Both | Clear the ID in Settings. | Settings goes back to `No client ID set — metadata lookup is off`. On an empty library the home banner returns. |
@@ -105,7 +103,7 @@ section 3.2). Run 2.1 to 2.4 with no ID saved, on a fresh app-support folder.
 | 4.3 | Both | Seek to at least 90 % of an episode, then continue or let it run. | The episode is marked watched. Its indicator in the episode list changes. |
 | 4.4 | Both | Let an episode end. Then press Back. | The next episode starts on its own. Back returns to the library. |
 | 4.5 | Both | Mark an episode watched, then unwatched, from the episode list. | Each change shows at once and survives a restart. |
-| 4.6 | Both | Press the Continue button on a show. Then open the home screen. | Continue starts the next unwatched episode. The "Continue watching" shelf lists recently watched shows. Clicking a card resumes that episode. The info button opens the show. |
+| 4.6 | Both | Press the Continue button on a show. Then open the home screen. | Continue starts the next unwatched episode. The "Continue watching" shelf lists recently watched shows. Clicking a card resumes that episode. The Open show button opens the show. |
 | 4.7 | Both | During playback press: Space, J, I, Left, Right, Up, Down, F. | Space pauses and plays. J and I go back and forward 10 seconds. Left and Right go back and forward 2 seconds. Up and Down change volume. F toggles fullscreen. |
 | 4.8 | Both | During playback press N, then P, then Shift+N, then Shift+P. Then try the keyboard media next and previous keys, if your keyboard has them. | Each key moves to the next or previous episode. |
 | 4.9 | Both | Enter fullscreen (F), then press Esc. Press Esc again. | The first Esc leaves fullscreen and stays in the player. The second Esc goes back to the library. |
@@ -116,7 +114,7 @@ section 3.2). Run 2.1 to 2.4 with no ID saved, on a fresh app-support folder.
 |---|---|---|---|
 | 5.1 | Both | Let covers download (add a show with a valid ID). Turn the network off, restart the app. | Covers still show in the sidebar and the header. |
 | 5.2 | Both | With the network off, browse the library, open episodes and play one. | Browsing and playback work. Only new MyAnimeList lookups fail. |
-| 5.3 | Both | Copy a new episode file into a show folder. Open that show and choose Rescan. | The new episode appears in the list. Nothing else changes. |
+| 5.3 | Both | Copy a new episode file into a show folder. Open that show, open the More menu and choose Rescan folder. | The new episode appears in the list. Nothing else changes. |
 | 5.4 | Both | Close the app, copy a new episode file into a show folder, then start the app. | The new episode appears. A single summary snackbar reports what changed. |
 | 5.5 | Both | Close the app. Make a show's folder unavailable (for example a removable drive, or rename the folder). Start the app, then bring the folder back. | With the folder missing the app starts normally, and the show is not removed. Its watch history is still there when the folder returns. |
 | 5.6 | Both | Empty one show folder of its video files. Start the app. | The show is skipped by the startup rescan. Its watch history is kept. |
@@ -128,7 +126,7 @@ section 3.2). Run 2.1 to 2.4 with no ID saved, on a fresh app-support folder.
 | ID | Platform | Step | Pass when |
 |---|---|---|---|
 | 6.1 | Both | Change the watched threshold to 70 %. Play an episode to about 75 %. Restart the app and check the setting. | The episode is marked watched at 75 %. The threshold is still 70 % after the restart. |
-| 6.2 | Both | Use "Clear watch history" and confirm. | All progress and watched marks are cleared. Library items remain. |
+| 6.2 | Both | Use "Clear Watch History", then confirm with "Clear History". | All progress and watched marks are cleared. Library items remain. |
 
 The MyAnimeList client ID is covered in section 2.
 

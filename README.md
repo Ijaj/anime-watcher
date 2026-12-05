@@ -133,8 +133,9 @@ The library database and cached covers (`anime_watcher.db`, `covers/`) live in
 the app-support directory:
 
 - **Linux:** `~/.local/share/io.github.ijaj.AnimeWatcher/` (or
-  `$XDG_DATA_HOME/io.github.ijaj.AnimeWatcher/`). If an older
-  `~/.local/share/anime_watcher/` folder already exists, the app keeps using it.
+  `$XDG_DATA_HOME/io.github.ijaj.AnimeWatcher/`). Data from earlier
+  development builds (old ID `com.example.anime_watcher`) is not picked up
+  automatically.
 - **Windows:** `%APPDATA%\Ijaj\Anime Watcher\` (Roaming), named after the
   company and product name in the exe.
 
@@ -164,7 +165,8 @@ To make the installer, see [packaging/windows/README.md](packaging/windows/READM
 
 ## Known limitations
 
-- Anime only. Movies and TV series are planned.
+- Metadata lookup is anime only. Movies and TV series can be added by typed
+  title, without MyAnimeList details; TMDB support is planned.
 - Linux and Windows desktop only.
 - Windows builds are unsigned, so SmartScreen warns on first run.
 - Covers and details need your own MyAnimeList client ID.
