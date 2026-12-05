@@ -6,6 +6,7 @@ import '../data/library_repository.dart';
 import '../models/episode.dart';
 import '../models/item.dart';
 import '../services/library_scanner.dart';
+import '../pages/settings_page.dart';
 import '../services/mal_client.dart';
 import '../services/title_parser.dart';
 
@@ -86,7 +87,7 @@ class _AddItemDialogState extends State<AddItemDialog> {
       }
       final episodes = await LibraryScanner.scan(dir);
       setState(() => _episodes = episodes);
-      if (_type == MediaType.anime && parsed.title.length >= 3) await _search();
+      if (_type == MediaType.anime && parsed.title.length >= 3 && widget.malClient.hasClientId) await _search();
     });
   }
 
@@ -103,6 +104,21 @@ class _AddItemDialogState extends State<AddItemDialog> {
     }
     await _select(results.first);
   });
+
+  /// Opens Settings, then re-checks the client ID so a newly pasted one works
+  /// without reopening the dialog.
+  Future<void> _openSettings() async {
+    await SettingsPage.open(context, widget.repository, widget.malClient);
+    if (!mounted) return;
+    setState(() {});
+    if (widget.malClient.hasClientId &&
+        _type == MediaType.anime &&
+        _episodes != null &&
+        _matches.isEmpty &&
+        _titleController.text.trim().length >= 3) {
+      await _search();
+    }
+  }
 
   Future<void> _select(MalSearchResult match) async {
     setState(() {
@@ -218,7 +234,11 @@ class _AddItemDialogState extends State<AddItemDialog> {
                   Tooltip(
                     message: _type == MediaType.anime ? '' : 'Metadata lookup for movies and TV series is coming soon',
                     child: FilledButton.tonalIcon(
-                      onPressed: !_busy && _type == MediaType.anime && _titleController.text.trim().length >= 3
+                      onPressed:
+                          !_busy &&
+                              _type == MediaType.anime &&
+                              widget.malClient.hasClientId &&
+                              _titleController.text.trim().length >= 3
                           ? _search
                           : null,
                       icon: const Icon(Icons.search),
@@ -240,6 +260,18 @@ class _AddItemDialogState extends State<AddItemDialog> {
                     },
                     dropdownMenuEntries: [for (final m in _matches) DropdownMenuEntry(value: m, label: m.label)],
                   ),
+                ),
+              ],
+              if (_type == MediaType.anime && !widget.malClient.hasClientId) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 18, color: theme.colorScheme.primary),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(const MalNoClientIdException().message)),
+                    const SizedBox(width: 12),
+                    OutlinedButton(onPressed: _busy ? null : _openSettings, child: const Text('Open Settings')),
+                  ],
                 ),
               ],
               const SizedBox(height: 16),
