@@ -189,6 +189,8 @@ model shown, and a prompt containing: this file, its card below, and BASE.
 
 11 Haiku, 7 Sonnet. No file appears twice.
 
+**Progress:** A01–A13 and A15–A18 merged into `ccr-54808fbe-o2di87` (all passed the merge gate first time: no ownership violations, no conflicts). A14 (Windows build) in progress.
+
 ### Agent cards
 
 **A01 — Assets & pubspec (Haiku)**
@@ -370,7 +372,7 @@ Write against the contract; the features land in parallel.
 
 ---
 
-## 5. Orchestrator: merge as results arrive ⬜
+## 5. Orchestrator: merge as results arrive 🚧
 
 No agent waits for this; it runs while the others are still working.
 
@@ -390,7 +392,7 @@ No agent waits for this; it runs while the others are still working.
 ### Agents spawned later (spawned when their input exists, so never idle)
 | ID | Spawned when | Model | Task |
 |---|---|---|---|
-| V1 | All 18 branches merged | Sonnet | Full format / analyze / test / `flutter build linux --release` on the integration branch; fix cross-agent breakage; check every S1–S9 string appears where section 3.2 says; check every path in 3.3 exists. May edit any file (nobody else is running). |
+| V1 | All branches except A14 merged (started early so it doesn't wait for the Windows CI loop; it must not touch A14's files) | Sonnet | Full format / analyze / test / `flutter build linux --release` on the integration branch; fix cross-agent breakage; check every S1–S9 string appears where section 3.2 says; check every path in 3.3 exists. May edit any file (nobody else is running). |
 | V2 | V1 done | Haiku | Read README, CHANGELOG, TESTING and this file against the merged code; fix wording that no longer matches. |
 
 ---
